@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow 3 Demo — Teacher → Profile Setup · The Collective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --off-white: #FAFAF8;
+    --white: #FFFFFF;
+    --warm-grey: #F1EFE8;
+    --charcoal: #2C2C2A;
+    --teal-mist: #E1F5EE;
+    --teal-light: #9FE1CB;
+    --teal: #1D9E75;
+    --deep-teal: #085041;
+    --secondary-text: #888780;
+    --amber: #EF9F27;
+    --amber-mist: #FAEEDA;
+    --error: #C0392B;
+    --wa-bg: #ECE5DD;
+    --wa-green: #075E54;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--charcoal);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* TOP NAV */
+  .top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(250,250,248,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--warm-grey);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { font-size: 16px; font-weight: 600; color: var(--deep-teal); }
+  .brand span { color: var(--teal); }
+  .demo-tag {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: var(--teal-mist);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 500;
+  }
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--warm-grey);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--charcoal);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .reset-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+  /* LAYOUT */
+  .demo-shell {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 32px 80px;
+  }
+  .demo-header { margin-bottom: 32px; }
+  .demo-eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .demo-title {
+    font-size: 36px;
+    font-weight: 500;
+    color: var(--deep-teal);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .demo-sub {
+    font-size: 17px;
+    color: var(--secondary-text);
+    max-width: 720px;
+    line-height: 1.55;
+  }
+
+  /* STAGE INDICATOR */
+  .stage-track {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 24px 0 32px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--warm-grey);
+  }
+  .stage-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+  }
+  .stage-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--warm-grey);
+    color: var(--secondary-text);
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.4s ease;
+  }
+  .stage-item.active .stage-dot { background: var(--teal); color: var(--white); }
+  .stage-item.done .stage-dot { background: var(--deep-teal); color: var(--white); }
+  .stage-label { font-size: 13px; color: var(--secondary-text); font-weight: 500; }
+  .stage-item.active .stage-label, .stage-item.done .stage-label { color: var(--charcoal); }
+  .stage-line { height: 1px; flex: 1; background: var(--warm-grey); transition: background 0.4s ease; }
+  .stage-line.done { background: var(--teal); }
+
+  /* PANEL */
+  .stage-panel {
+    background: var(--white);
+    border: 1px solid var(--warm-grey);
+    border-radius: 24px;
+    overflow: hidden;
+    min-height: 620px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+  }
+  .panel-context {
+    padding: 36px;
+    border-right: 1px solid var(--warm-grey);
+    background: var(--off-white);
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-stage {
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    background: linear-gradient(180deg, var(--white) 0%, var(--off-white) 100%);
+  }
+  .panel-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .panel-title {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--deep-teal);
+    line-height: 1.25;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .panel-desc {
+    font-size: 14px;
+    color: var(--secondary-text);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+  .actor-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--teal-mist);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--deep-teal);
+    margin-bottom: 16px;
+    width: fit-content;
+  }
+  .actor-chip .dot { width: 6px; height: 6px; background: var(--teal); border-radius: 50%; }
+
+  .what-happens {
+    background: var(--white);
+    border: 1px solid var(--warm-grey);
+    border-radius: 12px;
+    padding: 18px;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: auto;
+  }
+  .what-happens .lbl {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--teal);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .what-happens ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .what-happens li { position: relative; padding-left: 16px; color: var(--charcoal); }
+  .what-happens li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--teal-light);
+  }
+
+  /* PHONE */
+  .phone-shell {
+    background: var(--charcoal);
+    border-radius: 36px;
+    padding: 10px;
+    width: 340px;
+    box-shadow: 0 20px 50px rgba(44,44,42,0.15);
+    position: relative;
+  }
+  .phone-screen {
+    background: var(--wa-bg);
+    border-radius: 28px;
+    overflow: hidden;
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .wa-bar {
+    background: var(--wa-green);
+    color: white;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .wa-back { font-size: 18px; opacity: 0.8; }
+  .wa-avatar-bar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--teal-light); color: var(--deep-teal);
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wa-name { font-size: 14px; font-weight: 500; }
+  .wa-status { font-size: 11px; opacity: 0.7; }
+  .wa-messages {
+    flex: 1; padding: 14px 12px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(0,0,0,0.02) 1px, transparent 1px),
+      radial-gradient(circle at 80% 60%, rgba(0,0,0,0.02) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  .wa-msg {
+    background: white; border-radius: 8px 8px 8px 0; padding: 10px 12px;
+    font-size: 13px; line-height: 1.5; color: var(--charcoal);
+    max-width: 90%; box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    opacity: 0; animation: msgIn 0.4s ease forwards;
+  }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .msg-time { display: block; text-align: right; color: var(--secondary-text); font-size: 10px; margin-top: 4px; }
+  .wa-msg a { color: #027EB5; text-decoration: none; word-break: break-all; }
+  .wa-msg .code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px; font-weight: 500; letter-spacing: 6px;
+    color: var(--deep-teal); background: var(--teal-mist);
+    padding: 6px 10px; border-radius: 6px;
+    display: inline-block; margin: 4px 0;
+  }
+  .clickable-link { cursor: pointer; border-bottom: 1px dashed currentColor; }
+  .tap-hint {
+    position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+    background: rgba(8,80,65,0.95); color: white;
+    font-size: 11px; padding: 8px 14px; border-radius: 999px;
+    pointer-events: none; animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    50% { transform: translateX(-50%) scale(1.04); opacity: 0.85; }
+  }
+
+  /* MFA SCREEN */
+  .mfa-screen {
+    background: var(--off-white);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 20px;
+  }
+  .mfa-header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+  .mfa-logo { font-size: 14px; font-weight: 600; color: var(--deep-teal); }
+  .mfa-logo span { color: var(--teal); }
+  .mfa-title {
+    font-size: 22px; font-weight: 500; color: var(--deep-teal);
+    line-height: 1.2; margin-bottom: 8px; letter-spacing: -0.01em;
+  }
+  .mfa-desc { font-size: 13px; color: var(--secondary-text); line-height: 1.5; margin-bottom: 28px; }
+  .mfa-desc strong { color: var(--charcoal); }
+  .mfa-input-row { display: flex; justify-content: center; gap: 8px; margin-bottom: 28px; }
+  .mfa-digit {
+    width: 38px; height: 48px;
+    border: 1.5px solid var(--warm-grey); border-radius: 10px;
+    background: white; text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px; font-weight: 500; color: var(--deep-teal);
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .mfa-digit.filled {
+    border-color: var(--teal); background: var(--teal-mist);
+    animation: digitPop 0.3s ease;
+  }
+  @keyframes digitPop { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .mfa-btn {
+    background: var(--teal); color: white; border: none;
+    border-radius: 10px; padding: 14px;
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    cursor: pointer; width: 100%; transition: background 0.2s;
+  }
+  .mfa-btn:hover { background: var(--deep-teal); }
+  .mfa-spinner {
+    text-align: center; color: var(--teal);
+    font-size: 12px; margin-top: 16px;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .mfa-spinner.show { opacity: 1; }
+  .mfa-resend { text-align: center; margin-top: 14px; font-size: 12px; color: var(--secondary-text); }
+  .mfa-resend a { color: var(--teal); text-decoration: none; font-weight: 500; }
+  .mfa-context-card {
+    background: var(--white); border: 1px solid var(--warm-grey);
+    border-radius: 10px; padding: 12px;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 20px;
+  }
+  .mfa-context-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--teal-mist); color: var(--deep-teal);
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mfa-context-meta { flex: 1; min-width: 0; }
+  .mfa-context-name { font-size: 12px; font-weight: 500; color: var(--charcoal); }
+  .mfa-context-school { font-size: 11px; color: var(--secondary-text); }
+
+  /* MOBILE PROFILE PAGE */
+  .profile-screen {
+    background: var(--off-white);
+    height: 100%;
+    overflow-y: auto;
+    padding-bottom: 20px;
+  }
+  .profile-hero {
+    background: linear-gradient(180deg, var(--teal-mist) 0%, var(--off-white) 100%);
+    padding: 24px 20px 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--warm-grey);
+  }
+  .profile-brand {
+    font-size: 12px; font-weight: 600; color: var(--deep-teal);
+    margin-bottom: 16px;
+  }
+  .profile-brand span { color: var(--teal); }
+  .profile-greeting {
+    font-size: 16px; font-weight: 500; color: var(--deep-teal);
+    margin-bottom: 4px;
+  }
+  .profile-sub { font-size: 11px; color: var(--secondary-text); }
+  .profile-photo-wrap {
+    position: relative; width: 88px; height: 88px;
+    margin: 16px auto 8px;
+  }
+  .profile-photo {
+    width: 88px; height: 88px; border-radius: 50%;
+    background: var(--teal-mist); color: var(--deep-teal);
+    font-size: 28px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid white;
+    box-shadow: 0 4px 12px rgba(8,80,65,0.12);
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .profile-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-photo.has-photo {
+    background: var(--teal);
+    color: white;
+  }
+  .profile-photo-edit {
+    position: absolute; bottom: 0; right: 0;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--teal); color: white;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid white;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .profile-photo-edit:hover { background: var(--deep-teal); }
+
+  .profile-section {
+    padding: 16px 20px 8px;
+  }
+  .profile-section-title {
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--secondary-text); font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .profile-field {
+    background: white; border: 1px solid var(--warm-grey);
+    border-radius: 10px; padding: 10px 12px;
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .profile-field.editing { border-color: var(--teal); }
+  .profile-field-label {
+    font-size: 10px; letter-spacing: 0.04em;
+    color: var(--secondary-text); font-weight: 500;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .profile-field input {
+    width: 100%; border: none; background: transparent;
+    font-family: inherit; font-size: 13px;
+    color: var(--charcoal); padding: 0;
+    outline: none;
+  }
+  .profile-field input::placeholder { color: var(--secondary-text); }
+
+  .profile-locked {
+    background: var(--white); border: 1px dashed var(--warm-grey);
+    border-radius: 10px; padding: 12px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 10px;
+    opacity: 0.85;
+  }
+  .profile-locked .lock-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--amber-mist); color: var(--amber);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .profile-locked-meta { flex: 1; min-width: 0; }
+  .profile-locked-name {
+    font-size: 12px; font-weight: 500; color: var(--charcoal);
+  }
+  .profile-locked-when {
+    font-size: 10px; color: var(--secondary-text);
+    margin-top: 2px;
+  }
+
+  .profile-cta-bar {
+    padding: 16px 20px 20px;
+  }
+  .profile-save-btn {
+    width: 100%; background: var(--teal); color: white;
+    border: none; border-radius: 10px; padding: 12px;
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: background 0.2s, transform 0.15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .profile-save-btn:hover { background: var(--deep-teal); transform: translateY(-1px); }
+  .profile-save-btn:disabled { background: var(--warm-grey); color: var(--secondary-text); cursor: not-allowed; transform: none; }
+
+  /* SUCCESS SCREEN */
+  .success-screen {
+    background: linear-gradient(180deg, var(--teal-mist) 0%, var(--off-white) 100%);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 24px 24px;
+    text-align: center;
+  }
+  .success-check {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--teal); color: white;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    animation: popIn 0.5s ease;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    60% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+  .success-title {
+    font-size: 22px; font-weight: 500; color: var(--deep-teal);
+    margin-bottom: 8px; letter-spacing: -0.01em;
+  }
+  .success-desc {
+    font-size: 13px; color: var(--charcoal);
+    line-height: 1.55; margin-bottom: 24px;
+  }
+  .timeline-card {
+    background: white; border: 1px solid var(--warm-grey);
+    border-radius: 12px; padding: 16px;
+    text-align: left;
+    margin-bottom: 16px;
+  }
+  .timeline-title {
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--teal); font-weight: 500;
+    margin-bottom: 10px;
+  }
+  .timeline-step {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--warm-grey);
+  }
+  .timeline-step:last-child { border-bottom: none; }
+  .timeline-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--teal-mist); color: var(--deep-teal);
+    font-size: 10px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .timeline-step.active .timeline-dot { background: var(--teal); color: white; }
+  .timeline-meta { flex: 1; min-width: 0; }
+  .timeline-step-title { font-size: 12px; font-weight: 500; color: var(--charcoal); }
+  .timeline-step-desc { font-size: 11px; color: var(--secondary-text); margin-top: 2px; line-height: 1.4; }
+
+  /* MICRO LEARNING BROADCAST PREVIEW */
+  .broadcast-card {
+    background: white; border: 1px solid var(--teal-light);
+    border-radius: 12px; padding: 14px;
+    text-align: left;
+    box-shadow: 0 4px 12px rgba(29,158,117,0.08);
+    margin-top: 8px;
+  }
+  .broadcast-header {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: var(--teal); font-weight: 500;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .broadcast-header .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--teal); animation: pulseDot 1.2s ease-in-out infinite;
+  }
+  @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .broadcast-msg {
+    font-size: 12px; line-height: 1.5; color: var(--charcoal);
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--warm-grey);
+  }
+  .controls-meta { font-size: 13px; color: var(--secondary-text); }
+  .controls-meta strong { color: var(--charcoal); }
+  .btn-primary {
+    background: var(--teal); color: var(--white);
+    border: none; border-radius: 10px; padding: 12px 22px;
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: background 0.2s, transform 0.15s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--deep-teal); transform: translateY(-1px); }
+  .btn-primary:disabled { background: var(--warm-grey); color: var(--secondary-text); cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    background: transparent; color: var(--charcoal);
+    border: 1px solid var(--warm-grey); border-radius: 10px;
+    padding: 12px 22px; font-family: inherit; font-size: 14px;
+    font-weight: 500; cursor: pointer; transition: border-color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--teal); color: var(--teal); }
+
+  @media (max-width: 980px) {
+    .stage-panel { grid-template-columns: 1fr; }
+    .panel-context { border-right: none; border-bottom: 1px solid var(--warm-grey); }
+    .stage-label { display: none; }
+  }
+</style>
+</head>
+<body>
+  <nav class="top-nav">
+    <div class="brand">The <span>Collective</span></div>
+    <div class="demo-tag">Flow 3 · Professor</div>
+    <button class="reset-btn" onclick="resetDemo()">↻ Reiniciar</button>
+  </nav>
+
+  <main class="demo-shell">
+    <header class="demo-header">
+      <div class="demo-eyebrow">Onboarding Flow v2 · Flow 3</div>
+      <h1 class="demo-title">A jornada do professor</h1>
+      <p class="demo-sub">Demonstração interativa: do WhatsApp de boas-vindas, ao login com código, ao perfil editável (com preview do que vem em Level 1), até a inclusão automática na lista de micro-aprendizagem.</p>
+    </header>
+
+    <div class="stage-track">
+      <div class="stage-item active" id="track-1"><div class="stage-dot">1</div><div class="stage-label">WhatsApp</div></div>
+      <div class="stage-line" id="line-1"></div>
+      <div class="stage-item" id="track-2"><div class="stage-dot">2</div><div class="stage-label">Código MFA</div></div>
+      <div class="stage-line" id="line-2"></div>
+      <div class="stage-item" id="track-3"><div class="stage-dot">3</div><div class="stage-label">Perfil editável</div></div>
+      <div class="stage-line" id="line-3"></div>
+      <div class="stage-item" id="track-4"><div class="stage-dot">4</div><div class="stage-label">Campos bloqueados</div></div>
+      <div class="stage-line" id="line-4"></div>
+      <div class="stage-item" id="track-5"><div class="stage-dot">5</div><div class="stage-label">Pronta para Level 1</div></div>
+    </div>
+
+    <section class="stage-panel">
+      <div class="panel-context" id="panel-context"></div>
+      <div class="panel-stage" id="panel-stage"></div>
+    </section>
+
+    <div class="controls">
+      <div class="controls-meta" id="controls-meta"></div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-secondary" id="btn-back" onclick="prevStage()" disabled>← Voltar</button>
+        <button class="btn-primary" id="btn-next" onclick="nextStage()">Próximo →</button>
+      </div>
+    </div>
+  </main>
+
+<script>
+  const TEACHER = {
+    name: 'Ana Pereira',
+    firstName: 'Ana',
+    whatsapp: '+55 11 99812-3344',
+    school: 'Passaporte Pinheiros',
+    coordinator: 'Mariana',
+    avatar: 'AP'
+  };
+  const MFA_CODE = '317462';
+
+  let stage = 1;
+  let mfaInput = '';
+  let mfaSubmitting = false;
+  let profile = {
+    name: TEACHER.name,
+    email: '',
+    photo: false,
+    photoLetter: 'AP'
+  };
+  let editingField = null;
+  let saving = false;
+  let saved = false;
+
+  function $(id) { return document.getElementById(id); }
+
+  function renderTrack() {
+    [1,2,3,4,5].forEach(n => {
+      const el = $('track-' + n);
+      el.classList.remove('active', 'done');
+      if (n < stage) el.classList.add('done');
+      else if (n === stage) el.classList.add('active');
+    });
+    [1,2,3,4].forEach(n => {
+      $('line-' + n).classList.toggle('done', n < stage);
+    });
+  }
+
+  function renderControls() {
+    const meta = $('controls-meta');
+    const back = $('btn-back');
+    const next = $('btn-next');
+    back.disabled = stage === 1;
+    const labels = {
+      1: { meta: 'Etapa <strong>1</strong> de 5 — Mensagem chega no WhatsApp da Ana', next: 'Próximo: tocar no link →', disabled: false },
+      2: { meta: 'Etapa <strong>2</strong> de 5 — Ana digita o código de 6 dígitos', next: 'Próximo: ver o perfil →', disabled: mfaInput.length !== 6 },
+      3: { meta: 'Etapa <strong>3</strong> de 5 — Ana edita nome, e-mail e foto', next: 'Próximo: ver o que vem depois →', disabled: false },
+      4: { meta: 'Etapa <strong>4</strong> de 5 — Preview dos campos que abrem em Level 1', next: 'Próximo: confirmar perfil →', disabled: false },
+      5: { meta: 'Etapa <strong>5</strong> de 5 — Perfil salvo · Adicionada à micro-aprendizagem', next: 'Concluído ✓', disabled: true }
+    };
+    const cfg = labels[stage];
+    meta.innerHTML = cfg.meta;
+    next.textContent = cfg.next;
+    next.disabled = cfg.disabled;
+  }
+
+  // ───── STAGE 1: WhatsApp ─────
+  function renderStage1() {
+    $('panel-context').innerHTML = `
+      <div class="actor-chip"><div class="dot"></div>${TEACHER.name} · Professora</div>
+      <div class="panel-eyebrow">Etapa 1</div>
+      <div class="panel-title">A mensagem chega no WhatsApp</div>
+      <div class="panel-desc">No instante em que a coordenadora Mariana adicionou Ana no painel (Flow 2), o sistema enviou esta mensagem. A Ana não precisa criar conta nem baixar app.</div>
+      <div class="what-happens">
+        <div class="lbl">O que acontece nos bastidores</div>
+        <ul>
+          <li>Mensagem disparada pelo evento "novo professor"</li>
+          <li>Link contém token único da Ana</li>
+          <li>Mesmo número de WhatsApp será usado para login</li>
+        </ul>
+      </div>
+    `;
+    $('panel-stage').innerHTML = `
+      <div class="phone-shell">
+        <div class="phone-screen">
+          <div class="wa-bar">
+            <div class="wa-back">←</div>
+            <div class="wa-avatar-bar">TC</div>
+            <div>
+              <div class="wa-name">The Collective</div>
+              <div class="wa-status">online</div>
+            </div>
+          </div>
+          <div class="wa-messages">
+            <div class="wa-msg" style="animation-delay:0.1s;">
+              Olá, ${TEACHER.firstName}! 👋<br><br>
+              ${TEACHER.coordinator} (coordenadora da <strong>${TEACHER.school}</strong>) acabou de criar sua conta no <strong>The Collective</strong>.
+              <span class="msg-time">14:47</span>
+            </div>
+            <div class="wa-msg" style="animation-delay:0.6s;">
+              Toque aqui para configurar seu perfil:<br><br>
+              <a class="clickable-link" onclick="nextStage()">collective.ed/me/3344</a>
+              <span class="msg-time">14:47</span>
+            </div>
+            <div class="wa-msg" style="animation-delay:1.1s;">
+              É rapidinho — só nome, foto e e-mail. Suas turmas e alunos aparecem na próxima etapa.
+              <span class="msg-time">14:47</span>
+            </div>
+          </div>
+          <div class="tap-hint" id="tap-hint" style="display:none;">👆 Toque no link</div>
+        </div>
+      </div>
+    `;
+    setTimeout(() => { const h = $('tap-hint'); if (h) h.style.display = 'block'; }, 1800);
+  }
+
+  // ───── STAGE 2: MFA ─────
+  function renderStage2() {
+    $('panel-context').innerHTML = `
+      <div class="actor-chip"><div class="dot"></div>${TEACHER.name} · Professora</div>
+      <div class="panel-eyebrow">Etapa 2</div>
+      <div class="panel-title">Verificação por WhatsApp</div>
+      <div class="panel-desc">Ao tocar no link, o sistema envia um código de 6 dígitos para o mesmo número de WhatsApp. Sem senha, sem cadastro extra.</div>
+      <div class="what-happens">
+        <div class="lbl">Para esta demo</div>
+        <ul>
+          <li>Código simulado: <strong class="mono" style="color:var(--teal); font-size:14px;">${MFA_CODE}</strong></li>
+          <li>Use o teclado abaixo ou o botão Auto</li>
+          <li>O perfil abre automaticamente</li>
+        </ul>
+      </div>
+    `;
+    $('panel-stage').innerHTML = `
+      <div class="phone-shell">
+        <div class="phone-screen">
+          <div class="mfa-screen">
+            <div class="mfa-header">
+              <div class="mfa-logo">The <span>Collective</span></div>
+            </div>
+            <div class="mfa-context-card">
+              <div class="mfa-context-avatar">${TEACHER.avatar}</div>
+              <div class="mfa-context-meta">
+                <div class="mfa-context-name">${TEACHER.name}</div>
+                <div class="mfa-context-school">${TEACHER.school}</div>
+              </div>
+            </div>
+            <div class="mfa-title">Confirme que é você</div>
+            <div class="mfa-desc">Enviamos um código de 6 dígitos para <strong>${TEACHER.whatsapp}</strong>.</div>
+            <div class="mfa-input-row" id="mfa-row">
+              ${[0,1,2,3,4,5].map(i => `<div class="mfa-digit" id="mfa-${i}"></div>`).join('')}
+            </div>
+            <div id="mfa-keypad" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:14px;">
+              ${[1,2,3,4,5,6,7,8,9].map(d => `<button class="mfa-btn" style="background:var(--white); color:var(--charcoal); border:1px solid var(--warm-grey); padding:12px;" onclick="mfaPress(${d})">${d}</button>`).join('')}
+              <button class="mfa-btn" style="background:transparent; color:var(--secondary-text); border:none;" onclick="mfaBackspace()">←</button>
+              <button class="mfa-btn" style="background:var(--white); color:var(--charcoal); border:1px solid var(--warm-grey); padding:12px;" onclick="mfaPress(0)">0</button>
+              <button class="mfa-btn" style="background:var(--teal-mist); color:var(--deep-teal); border:none; padding:12px; font-size:11px;" onclick="mfaAutofill()">Auto</button>
+            </div>
+            <div class="mfa-spinner" id="mfa-spinner">Verificando…</div>
+            <div class="mfa-resend">Não recebeu? <a href="#">Reenviar código</a></div>
+          </div>
+        </div>
+      </div>
+    `;
+    updateMfaDisplay();
+  }
+
+  function mfaPress(d) {
+    if (mfaSubmitting) return;
+    if (mfaInput.length < 6) {
+      mfaInput += d;
+      updateMfaDisplay();
+      if (mfaInput.length === 6) tryMfaSubmit();
+    }
+  }
+  function mfaBackspace() {
+    if (mfaSubmitting) return;
+    mfaInput = mfaInput.slice(0, -1);
+    updateMfaDisplay();
+  }
+  function mfaAutofill() {
+    if (mfaSubmitting) return;
+    mfaInput = MFA_CODE;
+    updateMfaDisplay();
+    tryMfaSubmit();
+  }
+  function updateMfaDisplay() {
+    [0,1,2,3,4,5].forEach(i => {
+      const el = $('mfa-' + i);
+      if (!el) return;
+      el.textContent = mfaInput[i] || '';
+      el.classList.toggle('filled', !!mfaInput[i]);
+    });
+    renderControls();
+  }
+  function tryMfaSubmit() {
+    if (mfaInput === MFA_CODE) {
+      mfaSubmitting = true;
+      const sp = $('mfa-spinner');
+      if (sp) sp.classList.add('show');
+      setTimeout(() => { stage = 3; render(); }, 900);
+    } else {
+      setTimeout(() => { mfaInput = ''; updateMfaDisplay(); }, 500);
+    }
+  }
+
+  // ───── STAGE 3: Profile editing ─────
+  function renderStage3() {
+    $('panel-context').innerHTML = `
+      <div class="actor-chip"><div class="dot"></div>${TEACHER.name} · Professora</div>
+      <div class="panel-eyebrow">Etapa 3</div>
+      <div class="panel-title">Perfil — campos editáveis</div>
+      <div class="panel-desc">Apenas três campos: nome, e-mail e foto. O nome já vem pré-preenchido do que a coordenadora cadastrou. A Ana só ajusta o que quiser.</div>
+      <div class="what-happens">
+        <div class="lbl">Para esta demo</div>
+        <ul>
+          <li>Toque nos campos para editar</li>
+          <li>Toque no ícone de câmera para "adicionar foto"</li>
+          <li>Avance para ver os campos bloqueados</li>
+        </ul>
+      </div>
+    `;
+    $('panel-stage').innerHTML = renderProfilePhone({ showLocked: false });
+  }
+
+  // ───── STAGE 4: Locked fields preview ─────
+  function renderStage4() {
+    $('panel-context').innerHTML = `
+      <div class="actor-chip"><div class="dot"></div>${TEACHER.name} · Professora</div>
+      <div class="panel-eyebrow">Etapa 4</div>
+      <div class="panel-title">Campos bloqueados (Level 1)</div>
+      <div class="panel-desc">A Ana enxerga o que vem a seguir, mas sem ser sobrecarregada. Cada campo bloqueado mostra <strong>quando</strong> será desbloqueado, criando uma jornada clara de 3 semanas.</div>
+      <div class="what-happens">
+        <div class="lbl">Por que mostrar bloqueado</div>
+        <ul>
+          <li>Transparência sobre o que vem</li>
+          <li>Evita ansiedade e dúvidas</li>
+          <li>Reforça a sensação de progresso</li>
+        </ul>
+      </div>
+    `;
+    $('panel-stage').innerHTML = renderProfilePhone({ showLocked: true, scrollToLocked: true });
+    setTimeout(() => {
+      const screen = document.querySelector('.profile-screen');
+      if (screen) screen.scrollTop = 220;
+    }, 100);
+  }
+
+  // ───── STAGE 5: Success + broadcast ─────
+  function renderStage5() {
+    saved = true;
+    $('panel-context').innerHTML = `
+      <div class="actor-chip"><div class="dot"></div>Sistema → Ana</div>
+      <div class="panel-eyebrow">Etapa 5</div>
+      <div class="panel-title">Perfil concluído</div>
+      <div class="panel-desc">Ao salvar, o sistema adiciona automaticamente a Ana à lista de transmissão da micro-aprendizagem. A primeira lição chega no WhatsApp dela ainda hoje.</div>
+      <div class="what-happens">
+        <div class="lbl">Bridge automático</div>
+        <ul>
+          <li>Perfil completo → broadcast list</li>
+          <li>Sem ação manual da equipe</li>
+          <li>Mesmo número de WhatsApp em todos os sistemas</li>
+        </ul>
+      </div>
+    `;
+    $('panel-stage').innerHTML = `
+      <div class="phone-shell">
+        <div class="phone-screen">
+          <div class="success-screen">
+            <div class="success-check">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5 9-11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="success-title">Tudo pronto, ${TEACHER.firstName}!</div>
+            <div class="success-desc">Seu perfil foi salvo. A partir de agora, você vai receber pequenas lições no WhatsApp para se preparar para o Level 1.</div>
+
+            <div class="timeline-card">
+              <div class="timeline-title">Sua jornada — 3 semanas</div>
+              <div class="timeline-step active">
+                <div class="timeline-dot">✓</div>
+                <div class="timeline-meta">
+                  <div class="timeline-step-title">Perfil pronto</div>
+                  <div class="timeline-step-desc">Você já está dentro</div>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <div class="timeline-dot">2</div>
+                <div class="timeline-meta">
+                  <div class="timeline-step-title">Micro-aprendizagem</div>
+                  <div class="timeline-step-desc">Lições rápidas no WhatsApp</div>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <div class="timeline-dot">3</div>
+                <div class="timeline-meta">
+                  <div class="timeline-step-title">Level 1 desbloqueia</div>
+                  <div class="timeline-step-desc">Suas turmas e alunos aparecem</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="broadcast-card">
+              <div class="broadcast-header">
+                <div class="live-dot"></div>
+                Adicionada à lista
+              </div>
+              <div class="broadcast-msg">A primeira lição chega ainda hoje no seu WhatsApp.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderProfilePhone({ showLocked }) {
+    return `
+      <div class="phone-shell">
+        <div class="phone-screen">
+          <div class="profile-screen">
+            <div class="profile-hero">
+              <div class="profile-brand">The <span>Collective</span></div>
+              <div class="profile-photo-wrap">
+                <div class="profile-photo ${profile.photo ? 'has-photo' : ''}" id="profile-photo">${profile.photoLetter}</div>
+                <div class="profile-photo-edit" onclick="togglePhoto()" title="Adicionar foto">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 9l3-4h12l3 4M3 9v10a1 1 0 001 1h16a1 1 0 001-1V9M3 9h18M12 12a3 3 0 110 6 3 3 0 010-6z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+              <div class="profile-greeting">Olá, ${profile.name.split(' ')[0]}</div>
+              <div class="profile-sub">${TEACHER.school}</div>
+            </div>
+
+            <div class="profile-section">
+              <div class="profile-section-title">Meu perfil</div>
+              <div class="profile-field ${editingField === 'name' ? 'editing' : ''}" onclick="setEditing('name')">
+                <div class="profile-field-label">Nome</div>
+                <input id="pf-name" value="${escapeHtml(profile.name)}" oninput="profile.name = this.value; refreshGreeting()">
+              </div>
+              <div class="profile-field ${editingField === 'email' ? 'editing' : ''}" onclick="setEditing('email')">
+                <div class="profile-field-label">E-mail <span style="color:var(--secondary-text); text-transform:none; letter-spacing:0; font-weight:400;">(opcional)</span></div>
+                <input id="pf-email" placeholder="seu@email.com" value="${escapeHtml(profile.email)}" oninput="profile.email = this.value">
+              </div>
+            </div>
+
+            ${showLocked ? `
+              <div class="profile-section">
+                <div class="profile-section-title">Em breve</div>
+                <div class="profile-locked">
+                  <div class="lock-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 11h14v10H5zM7 11V7a5 5 0 0110 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  </div>
+                  <div class="profile-locked-meta">
+                    <div class="profile-locked-name">Nome da turma</div>
+                    <div class="profile-locked-when">Desbloqueia em Level 1 · em ~3 semanas</div>
+                  </div>
+                </div>
+                <div class="profile-locked">
+                  <div class="lock-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 11h14v10H5zM7 11V7a5 5 0 0110 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  </div>
+                  <div class="profile-locked-meta">
+                    <div class="profile-locked-name">Horários</div>
+                    <div class="profile-locked-when">Desbloqueia em Level 1 · em ~3 semanas</div>
+                  </div>
+                </div>
+                <div class="profile-locked">
+                  <div class="lock-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 11h14v10H5zM7 11V7a5 5 0 0110 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  </div>
+                  <div class="profile-locked-meta">
+                    <div class="profile-locked-name">Lista de alunos</div>
+                    <div class="profile-locked-when">Desbloqueia em Level 1 · em ~3 semanas</div>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="profile-cta-bar">
+              <button class="profile-save-btn" onclick="saveProfile()" ${saving ? 'disabled' : ''}>
+                ${saving ? 'Salvando…' : (showLocked ? 'Salvar e continuar' : 'Salvar perfil')}
+                ${!saving ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function setEditing(f) { editingField = f; setTimeout(() => { const el = $('pf-' + f); if (el) el.focus(); }, 50); }
+  function togglePhoto() {
+    profile.photo = !profile.photo;
+    const el = $('profile-photo');
+    if (el) el.classList.toggle('has-photo', profile.photo);
+  }
+  function refreshGreeting() {
+    const greet = document.querySelector('.profile-greeting');
+    if (greet) greet.textContent = 'Olá, ' + (profile.name.split(' ')[0] || '…');
+  }
+  function saveProfile() {
+    saving = true;
+    if (stage === 3) $('panel-stage').innerHTML = renderProfilePhone({ showLocked: false });
+    if (stage === 4) $('panel-stage').innerHTML = renderProfilePhone({ showLocked: true });
+    setTimeout(() => {
+      saving = false;
+      nextStage();
+    }, 700);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function nextStage() {
+    if (stage < 5) { stage++; render(); }
+  }
+  function prevStage() {
+    if (stage > 1) { stage--; render(); }
+  }
+  function resetDemo() {
+    stage = 1;
+    mfaInput = '';
+    mfaSubmitting = false;
+    profile = { name: TEACHER.name, email: '', photo: false, photoLetter: 'AP' };
+    editingField = null;
+    saving = false;
+    saved = false;
+    render();
+  }
+
+  function render() {
+    renderTrack();
+    if (stage === 1) renderStage1();
+    if (stage === 2) renderStage2();
+    if (stage === 3) renderStage3();
+    if (stage === 4) renderStage4();
+    if (stage === 5) renderStage5();
+    renderControls();
+  }
+
+  render();
+</script>
+</body>
+</html>
